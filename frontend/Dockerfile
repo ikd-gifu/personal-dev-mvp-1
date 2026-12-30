@@ -1,6 +1,6 @@
 # syntax=docker.io/docker/dockerfile:1
 
-ARG NODE_VERSION=24.14.0-slim
+ARG NODE_VERSION=24.24.0-slim
 FROM node:${NODE_VERSION} AS base
 
 # --- deps: 依存関係のみインストール(レイヤーキャッシュを効かせるため) ---
