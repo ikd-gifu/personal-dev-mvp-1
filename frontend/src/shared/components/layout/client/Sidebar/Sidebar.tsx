@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText } from "lucide-react";
+import { FileText, NotebookPen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/shared/lib/utils";
@@ -10,7 +10,10 @@ import { cn } from "@/shared/lib/utils";
  *
  * Templatesは画面が未実装のため、まだ載せない（リンク切れを防ぐ）。
  */
-const NAV_ITEMS = [{ href: "/notes", label: "Notes", icon: FileText }];
+const NAV_ITEMS = [
+  { href: "/notes", label: "Notes", icon: FileText },
+  { href: "/my-notes", label: "My Notes", icon: NotebookPen },
+];
 
 export function Sidebar() {
   const pathname = usePathname();

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, NotebookPen } from "lucide-react";
 import Link from "next/link";
 import type { AccountResponse } from "@/external/dto/account/account-dto";
 import {
@@ -45,6 +45,12 @@ export function HeaderPresenter({ account, onLogout }: HeaderPresenterProps) {
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/my-notes">
+              <NotebookPen />
+              My Notes
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={onLogout}>
             <LogOut />
             ログアウト

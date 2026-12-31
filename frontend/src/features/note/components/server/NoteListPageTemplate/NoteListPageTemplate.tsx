@@ -4,17 +4,26 @@ import { getAuthenticatedSessionServer } from "@/features/auth/servers/redirect.
 import { getQueryClient } from "@/shared/lib/query-client";
 import { parseNoteFilters } from "../../../lib/filters";
 import { noteKeys } from "../../../queries/keys";
+import type { NoteFilters } from "../../../types";
 import { NoteListContainer } from "../../client/NoteList";
 
 type NoteListPageTemplateProps = {
+  title: string;
+  /** trueの場合、ログイン中のユーザーが所有するノートだけを表示する */
+  onlyMine?: boolean;
   searchParams: Record<string, string | string[] | undefined>;
 };
 
 export async function NoteListPageTemplate({
+  title,
+  onlyMine = false,
   searchParams,
 }: NoteListPageTemplateProps) {
   const { account } = await getAuthenticatedSessionServer();
-  const filters = parseNoteFilters(searchParams);
+  const filters: NoteFilters = {
+    ...parseNoteFilters(searchParams),
+    ...(onlyMine && { ownerId: account.id }),
+  };
 
   const queryClient = getQueryClient();
   await queryClient.prefetchQuery({
@@ -24,7 +33,7 @@ export async function NoteListPageTemplate({
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <NoteListContainer title="ノート一覧" filters={filters} />
+      <NoteListContainer title={title} filters={filters} />
     </HydrationBoundary>
   );
 }
