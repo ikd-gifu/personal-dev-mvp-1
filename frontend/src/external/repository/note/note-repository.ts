@@ -1,4 +1,4 @@
-import { and, eq, ilike, inArray, or } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import type { DbClient } from "../../client/database";
 import { db } from "../../client/database";
 import {
@@ -54,6 +54,12 @@ export interface NoteDetailReader {
 }
 
 /**
+ * 用語定義: docs/global_design/03_ubiquitous_language.md「操作・機能関連」Sort（並び替え）
+ * 一覧は更新日時の新しい順で返す（findMany/findManyDetail共通）。
+ */
+const LIST_ORDER = desc(notes.updatedAt);
+
+/**
  * DrizzleNoteRepository（アダプタ）
  *
  * ポート定義: frontend/src/external/domain/note/interface.ts
@@ -81,6 +87,7 @@ export class DrizzleNoteRepository
   }): Promise<Note[]> {
     const rows = await db.query.notes.findMany({
       where: buildWhere(params),
+      orderBy: LIST_ORDER,
       with: { sections: true },
     });
 
@@ -220,6 +227,7 @@ export class DrizzleNoteRepository
   }): Promise<NoteDetail[]> {
     const rows = await db.query.notes.findMany({
       where: buildWhere(params),
+      orderBy: LIST_ORDER,
       with: {
         sections: { with: { field: true } },
         owner: true,

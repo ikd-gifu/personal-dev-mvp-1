@@ -1,10 +1,5 @@
-import { HeaderContainer } from "@/shared/components/layout/client/Header";
+import { NoteListPageTemplate } from "@/features/note/components/server/NoteListPageTemplate";
 
-export default function NotesPage() {
-  return (
-    <>
-      <HeaderContainer />
-      <div>仮ページ</div>
-    </>
-  );
+export default async function NotesPage(props: PageProps<"/notes">) {
+  return <NoteListPageTemplate searchParams={await props.searchParams} />;
 }
