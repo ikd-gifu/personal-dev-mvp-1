@@ -1,6 +1,7 @@
 "use client";
 
 import { LogOut } from "lucide-react";
+import Link from "next/link";
 import type { AccountResponse } from "@/external/dto/account/account-dto";
 import {
   Avatar,
@@ -24,7 +25,9 @@ type HeaderPresenterProps = {
 export function HeaderPresenter({ account, onLogout }: HeaderPresenterProps) {
   return (
     <header className="flex items-center justify-between border-b px-6 py-3">
-      <span className="font-semibold">Mini Notion</span>
+      <Link href="/notes" className="font-semibold">
+        Mini Notion
+      </Link>
       <DropdownMenu>
         <DropdownMenuTrigger className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Avatar>
