@@ -26,7 +26,9 @@ export async function closeDatabase(): Promise<void> {
   await db.$client.end();
 }
 
-export async function insertAccount(): Promise<typeof accounts.$inferSelect> {
+export async function insertAccount(
+  values: Partial<typeof accounts.$inferInsert> = {},
+): Promise<typeof accounts.$inferSelect> {
   const key = randomUUID();
   const [account] = await db
     .insert(accounts)
@@ -36,6 +38,7 @@ export async function insertAccount(): Promise<typeof accounts.$inferSelect> {
       lastName: "User",
       provider: "google",
       providerAccountId: key,
+      ...values,
     })
     .returning();
   return account;
@@ -127,4 +130,11 @@ export async function snapshotTemplates(): Promise<{
     templates: await db.select().from(templates).orderBy(templates.id),
     fields: await db.select().from(fields).orderBy(fields.id),
   };
+}
+
+/** アカウントの全行を返す。使い方はsnapshotNotesと同じ。 */
+export async function snapshotAccounts(): Promise<
+  (typeof accounts.$inferSelect)[]
+> {
+  return db.select().from(accounts).orderBy(accounts.id);
 }
