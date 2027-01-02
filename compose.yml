@@ -25,5 +25,27 @@ services:
       timeout: 5s
       retries: 5
 
+  # 自動テスト専用のDB。接続先はfrontend/vitest.config.mtsと一致させる。
+  # 秘密情報ではないため値を直接書く。データはメモリ上に置き、永続化しない。
+  db-test:
+    image: postgres:17
+
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: app_test
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    tmpfs:
+      - /var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test -d app_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
