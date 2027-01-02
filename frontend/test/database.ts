@@ -117,3 +117,14 @@ export async function snapshotNotes(): Promise<{
     sections: await db.select().from(sections).orderBy(sections.id),
   };
 }
+
+/** テンプレートと項目の全行を返す。使い方はsnapshotNotesと同じ。 */
+export async function snapshotTemplates(): Promise<{
+  templates: (typeof templates.$inferSelect)[];
+  fields: (typeof fields.$inferSelect)[];
+}> {
+  return {
+    templates: await db.select().from(templates).orderBy(templates.id),
+    fields: await db.select().from(fields).orderBy(fields.id),
+  };
+}
