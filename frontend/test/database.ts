@@ -77,6 +77,7 @@ export async function insertNote(input: {
   ownerId: string;
   templateId: string;
   status: "Draft" | "Publish";
+  updatedAt?: Date;
 }): Promise<typeof notes.$inferSelect> {
   const [note] = await db.insert(notes).values(input).returning();
   return note;
@@ -101,4 +102,18 @@ export async function findSectionContents(
     .from(sections)
     .where(eq(sections.noteId, noteId));
   return Object.fromEntries(rows.map((row) => [row.fieldId, row.content]));
+}
+
+/**
+ * ノートとセクションの全行を返す。
+ * 操作の前後で比べて、拒否されたときにDBが変わっていないことを確認するために使う。
+ */
+export async function snapshotNotes(): Promise<{
+  notes: (typeof notes.$inferSelect)[];
+  sections: (typeof sections.$inferSelect)[];
+}> {
+  return {
+    notes: await db.select().from(notes).orderBy(notes.id),
+    sections: await db.select().from(sections).orderBy(sections.id),
+  };
 }
