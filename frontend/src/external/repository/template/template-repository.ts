@@ -1,4 +1,4 @@
-import { and, eq, ilike, inArray } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray } from "drizzle-orm";
 import type { DbClient } from "../../client/database";
 import { db } from "../../client/database";
 import type { accounts } from "../../client/database/schema";
@@ -40,6 +40,12 @@ export interface TemplateDetailReader {
 }
 
 /**
+ * 用語定義: docs/global_design/03_ubiquitous_language.md「操作・機能関連」Sort（並び替え）
+ * 一覧は更新日時の新しい順で返す（findMany/findManyDetail共通）。
+ */
+const LIST_ORDER = desc(templates.updatedAt);
+
+/**
  * DrizzleTemplateRepository（アダプタ）
  *
  * ポート定義: frontend/src/external/domain/template/interface.ts
@@ -64,6 +70,7 @@ export class DrizzleTemplateRepository
   }): Promise<Template[]> {
     const rows = await db.query.templates.findMany({
       where: buildWhere(params),
+      orderBy: LIST_ORDER,
       with: { fields: true },
     });
 
@@ -201,6 +208,7 @@ export class DrizzleTemplateRepository
   }): Promise<TemplateDetail[]> {
     const rows = await db.query.templates.findMany({
       where: buildWhere(params),
+      orderBy: LIST_ORDER,
       with: { fields: true, owner: true },
     });
 
