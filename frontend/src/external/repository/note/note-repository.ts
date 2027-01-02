@@ -307,12 +307,15 @@ function toDetail(
       lastName: row.owner.lastName,
       thumbnail: row.owner.thumbnail,
     },
-    sections: row.sections.map((section) => ({
-      id: section.id,
-      fieldId: section.fieldId,
-      fieldLabel: section.field.label,
-      content: section.content,
-      isRequired: section.field.isRequired,
-    })),
+    // 並び順はfields（別テーブル）のorderで決まるため、取得後に並べ替える。
+    sections: [...row.sections]
+      .sort((a, b) => a.field.order - b.field.order)
+      .map((section) => ({
+        id: section.id,
+        fieldId: section.fieldId,
+        fieldLabel: section.field.label,
+        content: section.content,
+        isRequired: section.field.isRequired,
+      })),
   };
 }

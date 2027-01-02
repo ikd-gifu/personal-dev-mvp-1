@@ -88,6 +88,8 @@ export class Note {
    * title・sectionsのcontentのみ変更可能（templateIdは受け取らない）。
    * sectionはid指定で既存のsectionと突き合わせ、fieldIdは既存の値を引き継ぐ
    * （templateIdが不変のため、section.fieldIdの構成も変わらない）。
+   *
+   * sectionsは一部だけ渡してもよい。渡されなかったsectionは元の内容のまま引き継ぐ。
    */
   edit(
     params: {
@@ -100,14 +102,28 @@ export class Note {
     now: Date,
   ): Note {
     const title = params.title.trim();
-    const sections = params.sections.map((section) => {
-      const current = this.sections.find((s) => s.id === section.id);
-      if (!current) {
-        throw new Error(`Section not found: ${section.id}`);
-      }
+    const contentById = new Map(
+      params.sections.map((section) => [section.id, section.content]),
+    );
+    if (contentById.size !== params.sections.length) {
+      throw new Error("Section id must not be duplicated");
+    }
 
-      return new Section(current.id, current.fieldId, section.content);
-    });
+    const currentIds = new Set(this.sections.map((section) => section.id));
+    for (const id of contentById.keys()) {
+      if (!currentIds.has(id)) {
+        throw new Error(`Section not found: ${id}`);
+      }
+    }
+
+    const sections = this.sections.map(
+      (section) =>
+        new Section(
+          section.id,
+          section.fieldId,
+          contentById.get(section.id) ?? section.content,
+        ),
+    );
 
     return new Note(
       this.id,

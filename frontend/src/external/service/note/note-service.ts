@@ -255,6 +255,7 @@ export class NoteService {
    * ドメインのSectionはfieldLabel/isRequiredを持たないため、templateRepository.findById()で
    * 取得したTemplate.fieldsをMap化し、書込み結果のnote.sections（DB再取得しないメモリ上の値）に
    * マージする。detailReader.findDetailById()による再取得は行わない（getNoteDetailById専用）。
+   * sectionsは、取得系（NoteDetailReader）と同じくfieldのorder順に並べる。
    */
   private async buildDetail(note: Note): Promise<NoteDetailResult> {
     const template = await this.templateRepository.findById(note.templateId);
@@ -278,20 +279,23 @@ export class NoteService {
         lastName: owner.lastName,
         thumbnail: owner.thumbnail,
       },
-      sections: note.sections.map((section) => {
-        const field = fieldById.get(section.fieldId);
-        if (!field) {
-          throw new Error(`Field not found: ${section.fieldId}`);
-        }
+      sections: note.sections
+        .map((section) => {
+          const field = fieldById.get(section.fieldId);
+          if (!field) {
+            throw new Error(`Field not found: ${section.fieldId}`);
+          }
 
-        return {
+          return { section, field };
+        })
+        .sort((a, b) => a.field.order - b.field.order)
+        .map(({ section, field }) => ({
           id: section.id,
           fieldId: section.fieldId,
           fieldLabel: field.label,
           content: section.content,
           isRequired: field.isRequired,
-        };
-      }),
+        })),
     };
   }
 }

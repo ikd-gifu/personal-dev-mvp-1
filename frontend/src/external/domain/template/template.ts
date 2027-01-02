@@ -61,10 +61,7 @@ export class Template {
     updatedAt: Date;
   }): Template {
     const name = params.name.trim();
-    const fields = params.fields.map(
-      (field) =>
-        new Field(field.id, field.label.trim(), field.order, field.isRequired),
-    );
+    const fields = toSortedFields(params.fields);
 
     return new Template(
       params.id,
@@ -98,10 +95,7 @@ export class Template {
     now: Date,
   ): Template {
     const name = params.name.trim();
-    const fields = params.fields.map(
-      (field) =>
-        new Field(field.id, field.label.trim(), field.order, field.isRequired),
-    );
+    const fields = toSortedFields(params.fields);
 
     return new Template(this.id, name, this.ownerId, fields, now);
   }
@@ -117,4 +111,27 @@ export class Template {
   isOwnedBy(accountId: string): boolean {
     return this.ownerId === accountId;
   }
+}
+
+/**
+ * 用語定義: docs/global_design/03_ubiquitous_language.md「テンプレート（Template）関連」
+ * FieldOrder（順序）: 項目の並び順
+ *
+ * 渡された順番に関わらず、fieldsを常にorder順で保持する。
+ * 取得・作成・更新のどの経路でも、同じ並びで返すため。
+ */
+function toSortedFields(
+  fields: {
+    id: string;
+    label: string;
+    order: number;
+    isRequired: boolean;
+  }[],
+): Field[] {
+  return fields
+    .map(
+      (field) =>
+        new Field(field.id, field.label.trim(), field.order, field.isRequired),
+    )
+    .sort((a, b) => a.order - b.order);
 }

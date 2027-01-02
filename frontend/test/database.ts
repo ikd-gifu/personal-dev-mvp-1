@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "../src/external/client/database";
 import {
   accounts,
@@ -43,12 +43,33 @@ export async function insertAccount(): Promise<typeof accounts.$inferSelect> {
 
 export async function insertTemplate(
   ownerId: string,
+  values: { name?: string; updatedAt?: Date } = {},
 ): Promise<typeof templates.$inferSelect> {
   const [template] = await db
     .insert(templates)
-    .values({ name: "Test template", ownerId })
+    .values({ name: "Test template", ownerId, ...values })
     .returning();
   return template;
+}
+
+/**
+ * orderが3、1、2の順になるように項目を入れる。
+ * 並べ替えを忘れた実装が、偶然order順で返してテストを通るのを防ぐため。
+ */
+export async function insertShuffledFields(templateId: string): Promise<{
+  first: typeof fields.$inferSelect;
+  second: typeof fields.$inferSelect;
+  third: typeof fields.$inferSelect;
+}> {
+  const [third, first, second] = await db
+    .insert(fields)
+    .values([
+      { templateId, label: "項目3", order: 3, isRequired: false },
+      { templateId, label: "項目1", order: 1, isRequired: true },
+      { templateId, label: "項目2", order: 2, isRequired: false },
+    ])
+    .returning();
+  return { first, second, third };
 }
 
 export async function insertNote(input: {
@@ -59,4 +80,25 @@ export async function insertNote(input: {
 }): Promise<typeof notes.$inferSelect> {
   const [note] = await db.insert(notes).values(input).returning();
   return note;
+}
+
+export async function insertSections(
+  noteId: string,
+  values: { fieldId: string; content: string }[],
+): Promise<(typeof sections.$inferSelect)[]> {
+  return db
+    .insert(sections)
+    .values(values.map((value) => ({ noteId, ...value })))
+    .returning();
+}
+
+/** DBに保存されている記入内容を、fieldIdごとに返す。 */
+export async function findSectionContents(
+  noteId: string,
+): Promise<Record<string, string>> {
+  const rows = await db
+    .select()
+    .from(sections)
+    .where(eq(sections.noteId, noteId));
+  return Object.fromEntries(rows.map((row) => [row.fieldId, row.content]));
 }
